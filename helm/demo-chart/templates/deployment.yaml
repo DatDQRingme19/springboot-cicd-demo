@@ -1,12 +1,39 @@
-# Trích từ templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
 metadata:
-  name: {{ .Release.Name }}                      # [1] Lấy tên Release khi chạy lệnh helm
+  name: {{ .Release.Name }}
+  labels:
+    app: {{ .Release.Name }}
 spec:
-  replicas: {{ .Values.replicaCount }}           # [2] Đọc từ values.yaml
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ .Release.Name }}
   template:
+    metadata:
+      labels:
+        app: {{ .Release.Name }}
     spec:
       containers:
         - name: {{ .Release.Name }}
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}
+          envFrom:
+            - configMapRef:
+                name: {{ .Release.Name }}-config
           resources:
-            {{- toYaml .Values.resources | nindent 12 }}  # [3] Chép nguyên khối YAML & thụt 12 dấu cách
+            {{- toYaml .Values.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: {{ .Values.service.targetPort }}
+            initialDelaySeconds: 15
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: {{ .Values.service.targetPort }}
+            initialDelaySeconds: 30
+            periodSeconds: 15
