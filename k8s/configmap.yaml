@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: springboot-demo-config      # Tên ConfigMap (Deployment sẽ gọi đúng tên này)
+data:
+  APP_MESSAGE: "Xin chao tu Kubernetes ConfigMap!"
+  APP_VERSION: "v1"

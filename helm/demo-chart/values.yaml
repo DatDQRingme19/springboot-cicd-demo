@@ -1,0 +1,24 @@
+replicaCount: 2
+
+image:
+  repository: <dockerhub-user>/springboot-cicd-demo
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8081
+  nodePort: 30080
+
+config:
+  appMessage: "Xin chao tu Helm Chart (Dev)!"
+  appVersion: "v1"
+
+resources:
+  requests:
+    cpu: "200m"
+    memory: "256Mi"
+  limits:
+    cpu: "500m"
+    memory: "512Mi"

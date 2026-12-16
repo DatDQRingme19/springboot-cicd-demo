@@ -1,0 +1,18 @@
+server:
+  port: 8081
+
+app:
+  # Cú pháp ${BIEN_MOI_TRUONG:gia_tri_mac_dinh}
+  # Khi chạy K8s, ConfigMap sẽ truyền APP_MESSAGE & APP_VERSION vào ghi đè giá trị mặc định
+  message: ${APP_MESSAGE:Hello from Spring Boot CI/CD!}
+  version: ${APP_VERSION:v1}
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true          # Bật 2 URL riêng cho K8s: /actuator/health/readiness và /liveness
+  endpoints:
+    web:
+      exposure:
+        include: health,info   # Chỉ mở endpoint health & info (không mở tất cả để tránh lộ thông tin)

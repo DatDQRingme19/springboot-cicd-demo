@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: springboot-demo
+  labels:
+    app: springboot-demo
+spec:
+  replicas: 2                       # Luôn duy trì 2 Pod chạy song song
+  selector:
+    matchLabels:
+      app: springboot-demo          # [1] Tìm và quản lý các Pod có nhãn này
+  template:                         # Khuôn mẫu để K8s đẻ ra từng Pod
+    metadata:
+      labels:
+        app: springboot-demo        # [2] Gắn nhãn cho Pod (BẮT BUỘC khớp với [1])
+    spec:
+      containers:
+        - name: springboot-demo
+          image: <dockerhub-user>/springboot-cicd-demo:v1
+          ports:
+            - containerPort: 8081   # Port mà Spring Boot lắng nghe bên trong container
+          envFrom:
+            - configMapRef:
+                name: springboot-demo-config  # Nạp toàn bộ biến từ ConfigMap ở file 1
+          resources:
+            requests:               # Mức tối thiểu để Scheduler chọn Node
+              cpu: "200m"           # 200 millicores = 0.2 CPU core
+              memory: "256Mi"
+            limits:                 # Mức trần tối đa (vượt RAM -> OOMKilled)
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:           # Khi nào Spring Boot sẵn sàng nhận traffic?
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8081
+            initialDelaySeconds: 15 # Chờ 15s sau khi tạo container rồi mới bắt đầu hỏi
+            periodSeconds: 10       # Hỏi lặp lại mỗi 10s
+          livenessProbe:            # Spring Boot còn sống hay bị treo?
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8081
+            initialDelaySeconds: 30 # Chờ lâu hơn (30s) để tránh restart nhầm lúc đang khởi động
+            periodSeconds: 15

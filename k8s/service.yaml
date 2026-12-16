@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: springboot-demo-svc         # Tên DNS nội bộ (service khác gọi http://springboot-demo-svc)
+spec:
+  type: NodePort                    # Mở cổng trực tiếp trên Linux Server để test từ ngoài
+  selector:
+    app: springboot-demo            # [3] Phải khớp nhãn [2] của Pod để Service biết chuyển traffic vào đâu
+  ports:
+    - port: 80                      # Cổng của Service (dùng gọi nội bộ trong Cluster)
+      targetPort: 8081              # Cổng ứng dụng Spring Boot bên trong Pod
+      nodePort: 30080               # Cổng mở trên máy chủ Linux (phải nằm trong dải 30000–32767)

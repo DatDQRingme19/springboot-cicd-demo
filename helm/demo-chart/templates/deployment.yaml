@@ -1,0 +1,12 @@
+# Trích từ templates/deployment.yaml
+metadata:
+  name: {{ .Release.Name }}                      # [1] Lấy tên Release khi chạy lệnh helm
+spec:
+  replicas: {{ .Values.replicaCount }}           # [2] Đọc từ values.yaml
+  template:
+    spec:
+      containers:
+        - name: {{ .Release.Name }}
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}  # [3] Chép nguyên khối YAML & thụt 12 dấu cách
