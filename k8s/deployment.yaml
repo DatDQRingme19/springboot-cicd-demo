@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: springboot-demo
-          image: <dockerhub-user>/springboot-cicd-demo:v1
+          image: daodat19/springboot-cicd-demo:v1
           ports:
             - containerPort: 8081   # Port mà Spring Boot lắng nghe bên trong container
           envFrom:
