@@ -1,7 +1,7 @@
 replicaCount: 2
 
 image:
-  repository: <dockerhub-user>/springboot-cicd-demo
+  repository: daodat19/springboot-cicd-demo
   tag: "latest"
   pullPolicy: IfNotPresent
 
